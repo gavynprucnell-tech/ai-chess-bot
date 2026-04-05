@@ -1,0 +1,82 @@
+import chess
+import random
+
+
+def evaluate(board):
+    piece_values = {
+        chess.PAWN: 1,
+        chess.KNIGHT: 3,
+        chess.BISHOP: 3,
+        chess.ROOK: 5,
+        chess.QUEEN: 9
+    }
+
+    score = 0
+    for piece_type in piece_values:
+        score += len(board.pieces(piece_type, chess.WHITE)) * piece_values[piece_type]
+        score -= len(board.pieces(piece_type, chess.BLACK)) * piece_values[piece_type]
+    return score
+
+def best_move(board):
+    best_score = -float('inf')
+    move_to_play = None
+
+    for move in board.legal_moves:
+        board.push(move)
+        score = -evaluate(board)  
+        board.pop()
+
+        if score > best_score:
+            best_score = score
+            move_to_play = move
+
+    if move_to_play is None:
+        move_to_play = random.choice(list(board.legal_moves))
+    return move_to_play
+
+def check_name_easter_egg(name):
+    ddlc_names = ["monika", "yuri", "natsuki", "sayori"]
+    if name.lower() in ddlc_names:
+        print(f"{name}")
+        return True
+    return False
+
+def main():
+    print("Welcome to Python Chess AI!")
+    name = input("Enter your name: ")
+    if check_name_easter_egg(name):
+        return
+
+    board = chess.Board()
+    print(board)
+
+    while not board.is_game_over():
+        try:
+            move = input("Your move (UCI format, e.g., e2e4): ")
+            chess_move = chess.Move.from_uci(move)
+            if chess_move in board.legal_moves:
+                board.push(chess_move)
+            else:
+                print("Illegal move! Try again.")
+                continue
+        except Exception:
+            print("Invalid input! Use UCI format like e2e4.")
+            continue
+
+        print("\nBoard after your move:")
+        print(board)
+
+        if board.is_game_over():
+            break
+
+        ai_move = best_move(board)
+        board.push(ai_move)
+        print(f"\nAI moves: {ai_move}")
+        print(board)
+
+    print("\nGame Over!")
+    result = board.result()
+    print(f"Result: {result}")
+
+if __name__ == "__main__":
+    main()
