@@ -37,7 +37,7 @@ def best_move(board):
 def check_name_easter_egg(name):
     ddlc_names = ["monika", "yuri", "natsuki", "sayori"]
     if name.lower() in ddlc_names:
-        print(f"{name}")
+        print(f"just {name}")
         return True
     return False
 
